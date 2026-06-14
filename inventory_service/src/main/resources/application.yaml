@@ -1,0 +1,112 @@
+spring:
+  application:
+    name: inventory_service
+
+  cloud:
+    openfeign:
+      okhttp:
+        enabled: true
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/inventory_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:123456}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        use_sql_comments: true
+        jdbc.time_zone: UTC
+  web:
+    resources:
+      static-locations: "classpath:/static/,file:uploads/"
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:AIzaSyDWC4ZhbmsD0idOYM0faU7AyqmkUX8bKQs}
+        project-id: ${GOOGLE_PROJECT_ID:gen-lang-client-0259631166}
+        chat:
+          options:
+            model: gemini-2.5-flash
+        embedding:
+          api-key: ${GEMINI_API_KEY:AIzaSyDWC4ZhbmsD0idOYM0faU7AyqmkUX8bKQs}
+          text:
+            options:
+              model: gemini-embedding-001
+    vectorstore:
+      qdrant:
+        host: ${QDRANT_HOST:bdd37d63-8aaa-4325-8ec6-710d3ff23dbf.us-west-2-0.aws.cloud.qdrant.io}
+        port: ${QDRANT_PORT:6333}
+        api-key: ${QDRANT_API_KEY:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIiwic3ViamVjdCI6ImFwaS1rZXk6YzE0Y2E3NzMtOWVhOC00Mzk5LWJhMmYtOTVlMzcwZjM0NGVmIn0.bf86hZPiW1pJMyEmfg_Occ3LXjjck5zssLqJ4LKN4gI}
+        collection-name: ${QDRANT_COLLECTION:documents}
+        initialize-schema: true
+        use-tls: true
+        prefer-grpc: false
+#  ai:
+#    ollama:
+#      base-url: http://localhost:11434
+#      chat:
+#        options:
+#          model: qwen2.5-coder:14b
+#      embedding:
+#        options:
+#          model: bge-m3
+#    vectorstore:
+#      qdrant:
+#       host: localhost
+#       port: 6334
+#       collection-name: documents
+#      initialize-schema: true
+#      use-tls: false
+#          # xóa api-key đi vì local không cần
+api:
+  public_endpoints: "/swagger-ui/**,...,/api/auth/login,..."
+
+app:
+  guest-order-base-url: ${GUEST_ORDER_BASE_URL:https://restaurant-system-saas-frontend.vercel.app/guest-order}
+
+services:
+  auth:
+    url: ${AUTH_SERVICE_URL:http://localhost:8081}
+    internal-token: ${AUTH_INTERNAL_TOKEN:dev-internal-token}
+
+logging:
+  level:
+    org.springframework.web: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE
+
+server:
+  port: ${PORT:8086}
+  error:
+  include-message: always
+  include-stacktrace: always
+  include-binding-errors: always
+
+jwt:
+  secret: ${JWT_SECRET:d98206d268d7ef846b1bc905ae19667507ac98cced24126bab0e2cc2b5291ad2712485f667fb98ecc77f370b0faa363b889b4aa6b3dd8f764c7961a44d445955}
+  expiration: ${JWT_EXPIRATION:28800}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:2592000}
+
+  guest:
+    secret: ${GUEST_SECRET:guest_secret_key_abcd98206d268d7ef846b1bc905ae19667507ac98cced24126bab0e2cc2b5291ad2712485f667fb98ecc77f370b}
+    expiration: 86400
+
+camera:
+  api:
+    base-url: ${CAMERA_API_BASE_URL:}
+    list-path: ${CAMERA_API_LIST_PATH:/api/v1/public/cameras}
+    key: ${CAMERA_API_KEY:}
